@@ -123,3 +123,5 @@ const width = cp > 0xffff ? 2 : 1;
 | DFA 整串判定 | `O(n)`，但构造可能指数级 |
 
 这份实现优先选择「可理解、无回溯、内存可控」的 NFA 模拟；DFA 主要承担教学与可视化角色。
+
+> 想逐步观察活动集合如何收缩、最长匹配如何延长，见 [07-explain-trace.md](07-explain-trace.md)。

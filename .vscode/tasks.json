@@ -3,32 +3,94 @@
   "tasks": [
     {
       "label": "test",
-      "type": "shell",
-      "command": "node",
-      "args": ["--test", "test/*.test.ts"],
+      "type": "npm",
+      "script": "test",
       "group": { "kind": "test", "isDefault": true },
       "problemMatcher": []
     },
     {
+      "label": "test:watch",
+      "type": "npm",
+      "script": "test:watch",
+      "presentation": { "reveal": "always", "panel": "dedicated" },
+      "problemMatcher": []
+    },
+    {
       "label": "typecheck",
-      "type": "shell",
-      "command": "node",
-      "args": ["node_modules/typescript/bin/tsc", "--noEmit"],
+      "type": "npm",
+      "script": "typecheck",
       "problemMatcher": ["$tsc"]
     },
     {
       "label": "build",
-      "type": "shell",
-      "command": "node",
-      "args": ["node_modules/typescript/bin/tsc", "-p", "tsconfig.build.json"],
+      "type": "npm",
+      "script": "build",
       "group": "build",
       "problemMatcher": ["$tsc"]
     },
     {
+      "label": "build:debug",
+      "type": "npm",
+      "script": "build:debug",
+      "problemMatcher": ["$tsc"]
+    },
+    {
+      "label": "build:release",
+      "type": "npm",
+      "script": "build:release",
+      "problemMatcher": ["$tsc"]
+    },
+    {
+      "label": "test:release",
+      "type": "npm",
+      "script": "test:release",
+      "problemMatcher": []
+    },
+    {
+      "label": "verify",
+      "type": "npm",
+      "script": "verify",
+      "group": { "kind": "test" },
+      "problemMatcher": ["$tsc"]
+    },
+    {
+      "label": "debug（本地：测试 + Debug 构建）",
+      "type": "npm",
+      "script": "debug",
+      "problemMatcher": ["$tsc"]
+    },
+    {
+      "label": "release（发布：测试 + 打包）",
+      "type": "npm",
+      "script": "release",
+      "group": { "kind": "build" },
+      "problemMatcher": ["$tsc"]
+    },
+    {
       "label": "demo",
+      "type": "npm",
+      "script": "demo",
+      "problemMatcher": []
+    },
+    {
+      "label": "explain 示例",
       "type": "shell",
       "command": "node",
-      "args": ["examples/demo.ts"],
+      "args": ["src/cli.ts", "explain", "(a|b)*abb", "ababb"],
+      "problemMatcher": []
+    },
+    {
+      "label": "visualize 示例（Markdown）",
+      "type": "shell",
+      "command": "node",
+      "args": ["src/cli.ts", "visualize", "(a|b)*abb", "--input", "ababb"],
+      "problemMatcher": []
+    },
+    {
+      "label": "visualize 示例（HTML）",
+      "type": "shell",
+      "command": "node",
+      "args": ["src/cli.ts", "visualize", "(a|b)*abb", "--input", "ababb", "--html"],
       "problemMatcher": []
     }
   ]

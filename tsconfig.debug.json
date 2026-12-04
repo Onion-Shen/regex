@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.build.json",
+  "compilerOptions": {
+    "outDir": "dist/debug",
+    "sourceMap": true,
+    "inlineSources": true,
+    "declaration": false,
+    "declarationMap": false
+  }
+}

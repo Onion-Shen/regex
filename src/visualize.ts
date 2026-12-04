@@ -2,12 +2,20 @@ import type { Ast } from './ast.ts';
 import type { Dfa } from './dfa.ts';
 import type { Nfa } from './nfa.ts';
 import type { Regex } from './regex.ts';
+import {
+  summarizeTrace,
+  traceTable,
+  traceToMarkdownTable,
+  type TraceResult,
+} from './trace.ts';
 
 export type VisualFormat = 'markdown' | 'html';
 
 export interface VisualizeOptions {
   /** 只展示最小化 DFA，省略原始子集构造结果。 */
   readonly minimizeOnly?: boolean;
+  /** 提供输入时，额外附上逐步匹配追踪（活跃状态集合）。 */
+  readonly input?: string;
 }
 
 interface DfaSections {
@@ -74,6 +82,25 @@ export function toMarkdown(regex: Regex, options: VisualizeOptions = {}): string
     }
   }
 
+  if (options.input !== undefined) {
+    const result = regex.trace(options.input);
+    lines.push(
+      '## 匹配过程',
+      '',
+      `输入：<code>${escapeHtml(options.input)}</code>`,
+      '',
+      marginNote(
+        '每行是一个输入位置；`q编号@起点` 表示该路径从哪个下标开始。' +
+          '一旦确定最左起点，起点更晚的路径会被剪掉，这就是最左最长的来源。',
+      ),
+      '',
+      traceToMarkdownTable(result),
+      '',
+      `**${summarizeTrace(result)}**`,
+      '',
+    );
+  }
+
   return lines.join('\n');
 }
 
@@ -108,6 +135,15 @@ export function toHtml(regex: Regex, options: VisualizeOptions = {}): string {
     }
   }
 
+  if (options.input !== undefined) {
+    const result = regex.trace(options.input);
+    sections.push(`<section>
+<h2>匹配过程</h2>
+<p class="note">输入：<code>${escapeHtml(options.input)}</code> · ${escapeHtml(summarizeTrace(result))}</p>
+${traceToHtmlTable(result)}
+</section>`);
+  }
+
   return `<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -132,6 +168,8 @@ export function toHtml(regex: Regex, options: VisualizeOptions = {}): string {
   th, td { border: 1px solid #8886; padding: .35rem .6rem; text-align: center; }
   th { background: #8882; }
   td.state { text-align: left; }
+  table.trace td.trace-cell { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  table.trace td:nth-child(4), table.trace td:nth-child(5) { text-align: left; }
   .note { color: #888; font-size: .9rem; }
 </style>
 <script type="module">
@@ -345,6 +383,19 @@ function dfaToHtmlTable(dfa: Dfa): string {
     .join('\n');
 
   return `<table><thead><tr>${header}</tr></thead><tbody>\n${rows}\n</tbody></table>`;
+}
+
+function traceToHtmlTable(result: TraceResult): string {
+  const { header, rows } = traceTable(result);
+  const head = header.map((cell) => `<th>${escapeHtml(cell)}</th>`).join('');
+  const body = rows
+    .map(
+      (row) =>
+        `<tr>${row.map((cell) => `<td class="trace-cell">${escapeHtml(cell)}</td>`).join('')}</tr>`,
+    )
+    .join('\n');
+
+  return `<table class="trace"><thead><tr>${head}</tr></thead><tbody>\n${body}\n</tbody></table>`;
 }
 
 function section(title: string, mermaid: string, extra = ''): string {

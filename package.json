@@ -15,17 +15,52 @@
   "engines": {
     "node": ">=22.18.0"
   },
+  "main": "./dist/release/index.js",
+  "types": "./dist/release/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/release/index.d.ts",
+      "import": "./dist/release/index.js"
+    },
+    "./*": {
+      "types": "./dist/release/*.d.ts",
+      "import": "./dist/release/*.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "regex-from-scratch": "./dist/release/cli.js"
+  },
+  "files": [
+    "dist/release",
+    "docs",
+    "README.md"
+  ],
   "scripts": {
-    "test": "node --test test/*.test.ts",
+    "clean": "node scripts/clean.mjs dist && node scripts/clean-packs.mjs",
+    "test": "npm run test:local",
+    "test:local": "node --test test/*.test.ts",
     "test:watch": "node --test --watch test/*.test.ts",
+    "test:release": "npm run build:release && node --enable-source-maps --test test/release/smoke.test.mjs",
+    "test:online": "npm run test:release",
+    "debug": "npm run typecheck && npm run test:local && npm run build:debug",
+    "verify": "npm run typecheck && npm run test:local && npm run test:online",
+    "release": "npm run clean && npm run verify && npm pack --pack-destination dist --ignore-scripts",
+    "pack:release": "npm pack --pack-destination dist",
+    "prepack": "npm run build:release",
+    "prepublishOnly": "npm run verify",
     "typecheck": "tsc --noEmit",
-    "build": "tsc -p tsconfig.build.json",
+    "build": "npm run build:release",
+    "build:debug": "node scripts/clean.mjs dist/debug && tsc -p tsconfig.debug.json",
+    "build:release": "node scripts/clean.mjs dist/release dist/release-maps && tsc -p tsconfig.release.json && node scripts/obfuscate.mjs dist/release dist/release-maps",
+    "build:watch": "tsc -p tsconfig.debug.json --watch --preserveWatchOutput",
     "cli": "node src/cli.ts",
     "viz": "node src/cli.ts visualize",
     "demo": "node examples/demo.ts"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
+    "terser": "^5.51.4",
     "typescript": "^5.9.0"
   }
 }

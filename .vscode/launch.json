@@ -8,6 +8,54 @@
       "program": "${workspaceFolder}/src/cli.ts",
       "args": ["debug", "(a|b)*abb", "--min"],
       "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "运行 CLI（explain + 匹配过程）",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/cli.ts",
+      "args": ["explain", "(a|b)*abb", "ababb"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "运行 CLI（visualize 匹配过程）",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/cli.ts",
+      "args": ["visualize", "(a|b)*abb", "--input", "ababb"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "调试构建产物（Debug 构建）",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/dist/debug/cli.js",
+      "args": ["debug", "(a|b)*abb", "--min"],
+      "preLaunchTask": "build:debug",
+      "sourceMaps": true,
+      "outFiles": ["${workspaceFolder}/dist/debug/**/*.js"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "调试构建产物（Release 构建 + 私有 map）",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/dist/release/cli.js",
+      "args": ["debug", "(a|b)*abb", "--min"],
+      "preLaunchTask": "build:release",
+      "runtimeArgs": ["--enable-source-maps"],
+      "sourceMaps": true,
+      "outFiles": ["${workspaceFolder}/dist/release/**/*.js"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
       "skipFiles": ["<node_internals>/**"]
     },
     {
@@ -16,6 +64,7 @@
       "request": "launch",
       "program": "${file}",
       "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
       "skipFiles": ["<node_internals>/**"]
     },
     {
@@ -23,8 +72,8 @@
       "type": "node",
       "request": "launch",
       "program": "${file}",
-      "runtimeArgs": ["--test"],
       "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
       "skipFiles": ["<node_internals>/**"]
     },
     {
@@ -33,6 +82,7 @@
       "request": "launch",
       "program": "${workspaceFolder}/examples/demo.ts",
       "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
       "skipFiles": ["<node_internals>/**"]
     }
   ]

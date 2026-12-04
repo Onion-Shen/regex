@@ -62,6 +62,25 @@ test('含锚点时跳过 DFA 并保留 NFA 图', () => {
   assert.doesNotMatch(markdown, /DFA（子集构造/);
 });
 
+test('提供 input 时附加匹配过程表格', () => {
+  const markdown = toMarkdown(new Regex('a|ab'), { input: 'ab' });
+
+  assert.match(markdown, /## 匹配过程/);
+  assert.match(markdown, /\| 步骤 \| 位置 \|/);
+  assert.match(markdown, /结果：匹配 "ab"，区间 \[0, 2\)/);
+
+  const html = toHtml(new Regex('a|ab'), { input: 'ab' });
+  assert.match(html, /<h2>匹配过程<\/h2>/);
+  assert.match(html, /<table class="trace">/);
+  assert.match(html, /结果：匹配 &quot;ab&quot;，区间 \[0, 2\)/);
+});
+
+test('匹配过程会转义用户输入', () => {
+  const html = toHtml(new Regex('.'), { input: '<b>' });
+  assert.doesNotMatch(html, /<b>/);
+  assert.match(html, /&lt;b&gt;/);
+});
+
 test('HTML 是独立页面并正确转义用户输入', () => {
   const html = toHtml(new Regex('a<b'));
 

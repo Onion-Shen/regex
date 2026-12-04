@@ -8,6 +8,8 @@
 4. [NFA 集合模拟与最左最长匹配](04-matching.md)
 5. [测试策略与原生 RegExp 对拍](05-testing.md)
 6. [图结构可视化](06-visualization.md)
+7. [可解释性：结构说明与匹配过程追踪](07-explain-trace.md)
+8. [Debug / Release 构建](08-build-modes.md)
 
 配套阅读：
 

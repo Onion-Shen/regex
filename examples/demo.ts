@@ -1,4 +1,4 @@
-import { formatAst, Regex } from '../src/index.ts';
+import { formatAst, formatTrace, Regex } from '../src/index.ts';
 
 const pattern = '(a|b)*abb';
 const regex = new Regex(pattern);
@@ -6,6 +6,7 @@ const regex = new Regex(pattern);
 console.log('== 编译管线 ==');
 console.log(`pattern: ${regex.toString()}`);
 console.log(`\nAST:\n${formatAst(regex.ast)}`);
+console.log(`\nAST 结构说明:\n${regex.explain()}`);
 console.log(`\nNFA 状态数: ${regex.stateCount}`);
 
 const dfa = regex.toDFA();
@@ -38,3 +39,9 @@ console.log('"." 匹配 "😀x" →', emoji.exec('😀x'), '（index/end 为 UTF
 console.log('\n== 锚点 ==');
 const multiline = new Regex('^b$', { multiline: true });
 console.log('^b$ /m 匹配 "a\\nb\\nc" →', multiline.findAll('a\nb\nc'));
+
+console.log('\n== 匹配过程（最左最长） ==');
+console.log(formatTrace(new Regex('a|ab').trace('ab')));
+
+console.log('\n== 含锚点的匹配过程 ==');
+console.log(formatTrace(new Regex('^b$', { multiline: true }).trace('a\nb')));

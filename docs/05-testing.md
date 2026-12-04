@@ -1,13 +1,16 @@
 # 05 · 测试策略与原生 RegExp 对拍
 
-对应源码：`test/*.test.ts`。
+对应源码：`test/*.test.ts`；线上测试：`test/release/*.test.mjs`。
 
 ## 1. 运行方式
 
 ```bash
-npm test            # node --test test/*.test.ts
-npm run test:watch  # 文件变化时自动重跑
-npm run typecheck   # 类型错误单独检查
+npm test             # = npm run test:local
+npm run test:local   # 本地测试：node --test test/*.test.ts
+npm run test:watch   # 文件变化时自动重跑
+npm run typecheck    # 类型错误单独检查
+npm run test:online  # 线上测试：构建 Release 后验证产物与发布包清单
+npm run verify       # typecheck + 本地测试 + 线上测试
 ```
 
 测试使用 Node 内置的 `node:test` 与 `node:assert/strict`，不需要 Jest/Vitest。Node ≥ 22.18 可以直接执行 `.ts` 测试文件。
@@ -103,3 +106,17 @@ const random = mulberry32(0x5eed_2026);
 2. 公共语义用 `Regex` API 断言；内部不变量（如 `stateCount`）只在教学价值明确时断言。
 3. 改动 DFA/最小化后，务必保留「NFA 与 DFA 语言等价」的穷举测试。
 4. 改动匹配循环后，检查 `find`、`testFull`、`iterateMatches` 三条路径，并补一条空匹配/Unicode 用例。
+
+## 9. 线上测试：Release 产物冒烟
+
+`npm run test:local` 直接运行 `src/*.ts`，覆盖算法与语义；它不会验证构建后的包入口。`npm run test:online`（别名 `test:release`）先构建并用 terser 混淆 `dist/release`，同时把私有 source map 写到 `dist/release-maps`，再由 `test/release/smoke.test.mjs` 专门检查：
+
+- 包名自引用与 `exports` 映射；
+- 构建后 API 的匹配、DFA、explain、trace、可视化结果与源码一致；
+- `dist/release/cli.js` 可直接执行；
+- `dist/release` 只含压缩后的 ESM 与声明文件，不含 TS 源码、source map、声明 map 或残留的 `.ts` 导入；
+- 内部标识符已改写（例如 `normalizeIndex` 不再出现）；
+- 私有 map 存在、指向 `src/*.ts` 且不混入 `dist/release`；`--enable-source-maps` 能把失败堆栈还原到源码行号；
+- `npm pack --dry-run --json` 的清单只含 Release 产物、文档与 README，不含 `src/`、`dist/debug`、`dist/release-maps`、`test/`、`scripts/`、map 或 tarball。
+
+这里的「线上」指发布产物，不代表访问互联网。因此改动 `package.json` 的 `exports` / `files` / `bin` 或 tsconfig 后，至少运行 `npm run test:online`。完整门禁 `npm run verify` 会先跑本地测试，再构建并跑线上测试；`npm run release` 还会生成发布包。模式细节见 [Debug / Release 构建](08-build-modes.md)。

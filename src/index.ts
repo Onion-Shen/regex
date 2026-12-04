@@ -28,8 +28,24 @@ export type { Edge, NfaBuildOptions } from './nfa.ts';
 export { Dfa, determinize, minimizeDfa } from './dfa.ts';
 export type { CharClass, DfaState } from './dfa.ts';
 
-export { find, findAll, replace, testFull } from './matcher.ts';
-export type { Match, MatchOptions, Replacement } from './matcher.ts';
+export { find, findAll, replace, search, testFull } from './matcher.ts';
+export type {
+  ActiveState,
+  Match,
+  MatchOptions,
+  Replacement,
+  SimulationStep,
+  StepObserver,
+} from './matcher.ts';
+
+export { explainAst, explainPattern } from './explain.ts';
+export { formatTrace, trace, traceToMarkdownTable } from './trace.ts';
+export type {
+  TraceFormatOptions,
+  TraceResult,
+  TraceState,
+  TraceStep,
+} from './trace.ts';
 
 export { astToMermaid, dfaToMermaid, nfaToMermaid, toHtml, toMarkdown } from './visualize.ts';
 export type { VisualFormat, VisualizeOptions } from './visualize.ts';

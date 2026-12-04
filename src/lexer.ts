@@ -273,17 +273,13 @@ class Lexer {
           return CharSet.single(0x08);
         }
         this.fail('暂不支持 \\b 单词边界断言', start);
-        break;
       case 'B':
         this.fail('暂不支持 \\B 非单词边界断言', start);
-        break;
       case 'p':
       case 'P':
         this.fail('暂不支持 Unicode 属性转义', start);
-        break;
       case 'k':
         this.fail('暂不支持命名反向引用', start);
-        break;
       default:
         break;
     }

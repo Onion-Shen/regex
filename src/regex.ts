@@ -2,6 +2,7 @@ import { astToNfa, type Nfa } from './nfa.ts';
 import { parsePattern } from './parser.ts';
 import type { Ast } from './ast.ts';
 import { determinize, type Dfa } from './dfa.ts';
+import { explainAst } from './explain.ts';
 import {
   find,
   findAll,
@@ -10,6 +11,7 @@ import {
   type Match,
   type Replacement,
 } from './matcher.ts';
+import { trace as traceNfa, type TraceResult } from './trace.ts';
 
 export interface RegexOptions {
   /** 忽略大小写（作用于编译期字符集）。 */
@@ -95,6 +97,25 @@ export class Regex {
   /** 返回所有不重叠匹配（空匹配也会按码点推进）。 */
   findAll(input: string): Match[] {
     return findAll(this.nfa, input, this.matchOptions());
+  }
+
+  /**
+   * 用自然语言描述 AST 结构，便于阅读正则与教学。
+   * 与匹配无关，不会修改任何状态。
+   */
+  explain(): string {
+    return explainAst(this.ast);
+  }
+
+  /**
+   * 逐步追踪一次最左最长匹配。
+   *
+   * 返回的每一步包含：当前位置、下一个码点、活跃 NFA 状态及其起点、
+   * 接受状态，以及当时已经确定的最优匹配。CLI 的 `explain` 命令会把它
+   * 渲染成表格。
+   */
+  trace(input: string, fromIndex = 0): TraceResult {
+    return traceNfa(this.nfa, input, fromIndex, this.matchOptions());
   }
 
   /**

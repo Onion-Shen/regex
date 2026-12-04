@@ -14,7 +14,7 @@
 
 | 格式 | 查看方式 |
 | --- | --- |
-| Markdown + Mermaid | 终端输出、VS Code Markdown 预览、GitHub、支持 Mermaid 的编辑器 |
+| Markdown + Mermaid | 终端输出、GitHub、支持 Mermaid 的编辑器；VS Code 需安装 Markdown Mermaid 扩展 |
 | 独立 HTML | 浏览器直接打开（通过 CDN 加载 Mermaid） |
 
 ## 2. 快速使用
@@ -23,7 +23,7 @@
 # Markdown 到终端
 npm run viz -- '(a|b)*abb'
 
-# 写入文件，然后在 VS Code 中预览
+# 写入文件，然后在 VS Code 中预览（需安装 Markdown Mermaid 扩展）
 npm run viz -- '(a|b)*abb' --output docs/example.md
 
 # 生成 HTML，默认写入 regex-visualization.html

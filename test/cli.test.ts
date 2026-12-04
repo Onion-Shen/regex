@@ -55,6 +55,26 @@ test('CLI visualize 输出 Markdown 与 HTML', () => {
   }
 });
 
+test('CLI explain 输出结构说明与可选匹配过程', () => {
+  const structure = run('explain', '(a|b)*abb');
+  assert.match(structure, /连接 concat/);
+  assert.match(structure, /重复 repeat \{0,∞\}/);
+  assert.match(structure, /选择 alt/);
+
+  const traced = run('explain', 'a|ab', 'ab');
+  assert.match(traced, /匹配过程（输入 "ab"）/);
+  assert.match(traced, /结果：匹配 "ab"，区间 \[0, 2\)/);
+});
+
+test('CLI visualize 支持 --input 附带匹配过程', () => {
+  const markdown = run('visualize', 'a|ab', '--input', 'ab');
+  assert.match(markdown, /## 匹配过程/);
+  assert.match(markdown, /\| #1 \| 0 \| a \|/);
+
+  const assigned = run('visualize', 'a|ab', '--input=ab');
+  assert.match(assigned, /结果：匹配 "ab"/);
+});
+
 test('CLI 错误退出码与帮助信息', () => {
   const failure = spawnSync(process.execPath, [cli, 'test', '(a', 'x'], {
     encoding: 'utf8',
